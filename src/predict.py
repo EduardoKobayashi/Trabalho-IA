@@ -9,8 +9,8 @@ Observacao importante:
     A imagem e convertida para tons de cinza e redimensionada para 64x64.
     O parametro --scale define a faixa de valores enviada ao modelo e DEVE ser
     o mesmo usado na geracao dos dados de treino (prepare_data.py):
-        none   -> mantem 0..255 (padrao, igual ao eval_tf=None do dataset.py)
-        div255 -> normaliza para 0..1
+        div255 -> normaliza para 0..1 (padrao; os dados de treino sao 0..1)
+        none   -> mantem 0..255
     Se a acuracia no predict for muito diferente da avaliacao, ajuste --scale.
 """
 
@@ -94,7 +94,7 @@ def main() -> None:
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS, help="Caminho do .pth treinado")
     parser.add_argument("--classes", type=Path, default=DEFAULT_CLASSES, help="classes.json (indice -> caractere)")
     parser.add_argument("--img-size", type=int, default=IMAGE_SIZE)
-    parser.add_argument("--scale", choices=["none", "div255"], default="none")
+    parser.add_argument("--scale", choices=["none", "div255"], default="div255")
     parser.add_argument("--topk", type=int, default=5)
     parser.add_argument("--device", type=str, default=None, help="cuda, mps ou cpu (auto por padrao)")
     args = parser.parse_args()
