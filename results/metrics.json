@@ -1,0 +1,9 @@
+{
+  "num_test_samples": 14261,
+  "num_classes": 100,
+  "loss": 0.12297234015564464,
+  "accuracy": 0.9713905055746441,
+  "weights": "C:\\Users\\User\\Projetos\\Trabalho-IA\\src\\best_model.pth",
+  "dataset": "chinese-character-dataset",
+  "device": "cpu"
+}
