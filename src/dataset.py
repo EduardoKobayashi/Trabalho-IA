@@ -8,7 +8,7 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import v2
 
 DATASET_PATH = Path("chinese-character-dataset")
-BATCH_SIZE = 64
+BATCH_SIZE = 64 # Trocar para 32 se estourar a memória
 NUM_WORKERS = 4
 SEED = 42
 
