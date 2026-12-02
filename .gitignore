@@ -2,3 +2,6 @@
 venv/
 .vscode/
 chinese-character-dataset/
+
+__pycache__/
+*.py[cod]

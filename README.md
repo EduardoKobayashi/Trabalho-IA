@@ -155,15 +155,18 @@ python src/predict.py --image samples/exemplo.png --weights models/best_model.pt
 
 ## Resultados
 
-_A preencher ao final do projeto._
+Modelo final: CNN treinada por 20 épocas. As métricas de treino/validação referem-se à época de melhor validação (época 19); o teste foi medido nas 14.261 imagens do conjunto de teste.
 
 | Métrica | Treino | Validação | Teste |
 |---|---|---|---|
-| Acurácia | – | – | – |
-| Loss | – | – | – |
+| Acurácia | 98,33% | 98,30% | 97,14% |
+| Loss | 0,0525 | 0,0670 | 0,1230 |
 
-- Curvas de loss e acurácia: `results/`
-- Matriz de confusão e pares de caracteres mais confundidos: `results/`
+- Curvas de loss e acurácia: `results/curves_loss.png` e `results/curves_accuracy.png`
+- Matriz de confusão: `results/confusion_matrix.png` e `results/confusion_matrix_normalized.png`
+- Relatório por classe: `results/classification_report.txt`
+- Pares de caracteres mais confundidos: `results/confused_pairs.csv`
+- Previsões por amostra: `results/predictions.csv`
 
 ## Limitações
 
