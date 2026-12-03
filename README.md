@@ -1,157 +1,84 @@
 # Reconhecimento de Caracteres Chineses Manuscritos com Redes Neurais Convolucionais
 
-Este trabalho desenvolve um protótipo de reconhecimento de caracteres chineses manuscritos usando uma Rede Neural Convolucional (CNN) em PyTorch, treinada para classificar 100 categorias de caracteres. O modelo é avaliado por acurácia e função de perda, resultando em um sistema capaz de identificar a classe de uma imagem de caractere manuscrito.
-
----
-
-## Sumário
-
-1. [Objetivo e escopo](#objetivo-e-escopo)
-2. [Dataset](#dataset)
-3. [Equipe e responsabilidades](#equipe-e-responsabilidades)
-4. [Planejamento (2 dias)](#planejamento-2-dias)
-5. [Estrutura do repositório](#estrutura-do-repositório)
-6. [Como executar](#como-executar)
-7. [Resultados](#resultados)
-8. [Limitações](#limitações)
-9. [Fluxo de trabalho com Git](#fluxo-de-trabalho-com-git)
-10. [Referências](#referências)
+Este trabalho desenvolve um protótipo de reconhecimento de caracteres chineses manuscritos usando uma Rede Neural Convolucional (CNN) em PyTorch, treinada para classificar 100 categorias de caracteres. O modelo é avaliado por acurácia e função de perda e alcança cerca de 97% de acurácia no conjunto de teste, resultando em um sistema capaz de identificar a classe de uma imagem de caractere manuscrito.
 
 ---
 
 ## Objetivo e escopo
 
 - Implementar, treinar e avaliar uma CNN simplificada para classificar imagens de caracteres chineses manuscritos isolados.
-- Restringir o problema a **100 classes**, selecionadas entre os caracteres chineses mais frequentes.
-- Aplicar pré-processamento básico (redimensionamento e normalização), aprendizado supervisionado, otimização e retropropagação do erro (*backpropagation*).
+- Restringir o problema a **100 classes**, escolhidas de modo a garantir ao menos 500 imagens por caractere.
+- Aplicar pré-processamento básico (conversão para escala de cinza, redimensionamento e escala dos pixels), aprendizado supervisionado, otimização e retropropagação do erro (*backpropagation*).
 - Entregar um protótipo funcional: dada uma imagem de um caractere, o sistema indica a classe prevista.
 
-O escopo se concentra em **implementação, treinamento e avaliação inicial**, priorizando a compreensão dos conceitos fundamentais de CNNs.
+O escopo se concentra em **implementação, treinamento e avaliação inicial** do modelo, priorizando a compreensão dos conceitos fundamentais de redes neurais convolucionais.
 
-## Dataset
+## Dataset e pré-processamento
 
 **Handwritten Chinese Character (Hanzi) Datasets** (Kaggle, autor Pascal Bliem)
 Link: https://www.kaggle.com/datasets/pascalbliem/handwritten-chinese-character-hanzi-datasets
 
-Versão em PNG do CASIA Offline Handwriting Database, criado pelo National Laboratory of Pattern Recognition (NLPR) do Institute of Automation of Chinese Academy of Sciences (CASIA). As amostras foram produzidas por 1.020 escritores. As imagens estão organizadas em pastas nomeadas pelo rótulo.
+Versão em PNG do CASIA Offline Handwriting Database, criado pelo National Laboratory of Pattern Recognition (NLPR) do Institute of Automation of Chinese Academy of Sciences (CASIA). As amostras foram produzidas por 1.020 escritores. O dataset original já vem organizado em pastas `Train` e `Test`.
 
-> O dataset **não é versionado** neste repositório (ocupa vários GB). Veja [Como executar](#como-executar) para obtê-lo.
+Etapas realizadas em notebook:
 
-## Equipe e responsabilidades
+1. **Exploração da estrutura** do dataset (pastas `Train` e `Test`, uma subpasta por caractere).
+2. **Seleção das 100 classes**, garantindo ao menos 500 imagens por caractere.
+3. **Mapeamento de classes:** um arquivo `classes.json` associa cada caractere a um índice numérico (0 a 99).
+4. **Padronização das imagens:** as imagens variavam em resolução, então foram convertidas de RGB para escala de cinza (1 canal), redimensionadas para **64x64** e divididas por 255, ficando com valores entre 0 e 1 (fundo branco, traços escuros; média de pixel em torno de 0,93).
+5. **Organização em arquivos NumPy**, separados em treino, validação e teste.
 
-| Integrante | Papel | Responsabilidades | Arquivos principais |
-|---|---|---|---|
-| **Integrante 1** — _nome_ | Dados | Obter o dataset, selecionar as 100 classes, limitar amostras por classe, organizar as pastas e gerar o mapeamento índice → caractere. Inspeção visual das amostras. | `src/prepare_data.py`, `notebooks/01_exploracao_dados.ipynb` |
-| **Integrante 2** — _nome_ | Pré-processamento | Transformações (redimensionamento, escala de cinza, normalização), divisão treino/validação/teste (70/15/15), `DataLoader`s e data augmentation leve. | `src/dataset.py` |
-| **Integrante 3** — _nome_ | Modelo e treino | Arquitetura da CNN, função de perda, otimizador, loop de treinamento, ajuste de hiperparâmetros e salvamento dos pesos. | `src/model.py`, `src/train.py` |
-| **Integrante 4** — _nome_ | Avaliação e documentação | Métricas (acurácia, loss), curvas de treino, matriz de confusão, análise de erros, script de inferência (demo), README e relatório. | `src/evaluate.py`, `src/predict.py`, `docs/`, `README.md` |
-
-**Responsabilidades compartilhadas:** revisão dos Pull Requests uns dos outros, testes do pipeline ponta a ponta e preparação da apresentação.
-
-## Planejamento (2 dias)
-
-### Dia 1: dados e pipeline ponta a ponta
-
-| Período | Atividade | Responsável |
+| Conjunto | Imagens | Por classe (aprox.) |
 |---|---|---|
-| Manhã | Criar repositório, configurar ambiente (Kaggle Notebook ou Colab com GPU) e acessar o dataset | Todos |
-| Manhã | Selecionar as 100 classes e organizar as pastas; inspecionar amostras | Integrante 1 |
-| Manhã | Definir transformações e estrutura dos `DataLoader`s | Integrante 2 |
-| Manhã | Esboçar a arquitetura da CNN | Integrante 3 |
-| Manhã | Esqueleto de `evaluate.py`, `predict.py` e do README | Integrante 4 |
-| Tarde | Integrar dados + modelo e rodar um **treino curto com 10 classes** para validar o pipeline | Integrantes 2 e 3 |
-| Tarde | Gerar divisão treino/validação/teste para as 100 classes | Integrantes 1 e 2 |
-| Tarde | Testar métricas e gráficos com o treino curto | Integrante 4 |
-| Final do dia | **Checkpoint:** pipeline completo funcionando (dados → treino → avaliação) | Todos |
+| Treino | 40.000 | 400 |
+| Validação | 10.000 | 100 |
+| Teste | 14.261 | 143 |
 
-**Meta do dia 1:** um treino rodando de ponta a ponta, mesmo com poucas classes e épocas.
+## Modelo
 
-### Dia 2: treino final, avaliação e entrega
+Arquivo: `src/model.py` (`ChineseCharacterCNN`). A rede tem **4 blocos convolucionais** seguidos de um **classificador com 2 camadas lineares**, totalizando 6 camadas com pesos aprendidos e cerca de 2,5 milhões de parâmetros.
 
-| Período | Atividade | Responsável |
-|---|---|---|
-| Manhã | Treino com as **100 classes**; ajuste de learning rate, batch size e augmentation leve | Integrantes 2 e 3 |
-| Manhã | Preparar imagens de teste para a demo | Integrante 1 |
-| Manhã | Preparar scripts de avaliação final | Integrante 4 |
-| Tarde | Avaliação no conjunto de teste: acurácia, loss, matriz de confusão e análise dos pares mais confundidos | Integrante 4 |
-| Tarde | Congelar o melhor modelo e salvar os pesos em `models/` | Integrante 3 |
-| Tarde | Demo de inferência (imagem → caractere previsto com probabilidade) | Integrante 4 |
-| Tarde | Finalizar README, relatório e apresentação; revisão geral | Todos |
-
-**Meta do dia 2:** modelo final treinado, resultados documentados e demo funcionando.
-
-### Plano de contingência
-
-- **Dataset difícil de acessar:** usar o Kaggle Notebook (sem download) ou a alternativa `UndefinedCpp/casia-char-1` no Hugging Face.
-- **Treino lento:** reduzir amostras por classe (300 a 500) e/ou o tamanho da imagem (32x32).
-- **Acurácia baixa:** verificar primeiro qualidade e balanceamento dos dados antes de alterar a arquitetura.
-
-## Estrutura do repositório
+Cada bloco convolucional aplica, em sequência:
 
 ```
-reconhecimento-hanzi-cnn/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── data/                     # não versionado (apenas .gitkeep)
-├── notebooks/
-│   ├── 01_exploracao_dados.ipynb
-│   └── 02_treino_avaliacao.ipynb
-├── src/
-│   ├── prepare_data.py       # seleção das 100 classes e split
-│   ├── dataset.py            # transforms e DataLoaders
-│   ├── model.py              # arquitetura da CNN
-│   ├── train.py              # loop de treinamento
-│   ├── evaluate.py           # acurácia, loss, matriz de confusão
-│   └── predict.py            # inferência: imagem -> classe prevista
-├── models/                   # pesos treinados (.pt)
-├── results/                  # gráficos e métricas
-├── docs/                     # relatório e apresentação
-└── samples/                  # imagens de exemplo para a demo
+Conv2d (3x3, padding=1) -> BatchNorm2d -> ReLU -> MaxPool2d(2)
 ```
 
-## Como executar
+| Etapa | Formato da saída (por imagem) |
+|---|---|
+| Entrada | 1 x 64 x 64 |
+| Bloco 1 (32 filtros) | 32 x 32 x 32 |
+| Bloco 2 (64 filtros) | 64 x 16 x 16 |
+| Bloco 3 (128 filtros) | 128 x 8 x 8 |
+| Bloco 4 (256 filtros) | 256 x 4 x 4 |
+| `Flatten` | 4096 |
+| `Dropout(0.3)` e `Linear` + `ReLU` | 512 |
+| `Dropout(0.3)` e `Linear` | 100 (uma nota por classe) |
 
-> Os comandos abaixo serão ajustados conforme os scripts forem finalizados.
+Pontos principais:
 
-**1. Instalar dependências**
+- **Convolução:** filtros 3x3, aprendidos no treinamento, percorrem a imagem e detectam padrões locais (traços, curvas, cantos). O mesmo filtro é reutilizado em todas as posições, o que reduz o número de parâmetros.
+- **Pooling:** o `MaxPool2d` mantém o maior valor de cada janela 2x2, reduz a dimensão dos mapas à metade e torna a rede menos sensível a pequenos deslocamentos dos traços.
+- **BatchNorm:** padroniza as ativações de cada canal (subtrai a média e divide pelo desvio padrão do lote) e foi essencial para o modelo começar a aprender (ver [Resultados](#resultados)).
+- **ReLU:** introduz a não linearidade que permite aprender formas complexas.
+- **Dropout:** reduz o risco de overfitting no classificador.
 
-```bash
-pip install -r requirements.txt
-```
+## Treinamento
 
-**2. Obter o dataset**
+Arquivo: `src/train.py`.
 
-Opção recomendada: abrir o dataset diretamente em um **Kaggle Notebook** (ele fica em `/kaggle/input/`). Alternativa, via API do Kaggle:
+| Configuração | Valor |
+|---|---|
+| Função de perda | Entropia cruzada (`CrossEntropyLoss`) |
+| Otimizador | Adam |
+| Taxa de aprendizado | 5e-4 |
+| Épocas | 20 |
+| Tamanho do lote | definido em `src/dataset.py` (`BATCH_SIZE`) |
+| Dispositivo | Escolhido automaticamente (`mps`, `cuda` ou `cpu`) |
 
-```bash
-kaggle datasets download -d pascalbliem/handwritten-chinese-character-hanzi-datasets
-unzip -q handwritten-chinese-character-hanzi-datasets.zip -d data/raw
-```
+A cada época, o script treina com o conjunto de treino, mede a loss e a acurácia no conjunto de validação (sem atualizar pesos) e salva em `src/best_model.pth` os pesos da época com a **melhor acurácia de validação**. O conjunto de teste só é usado na avaliação final (`evaluate.py`).
 
-**3. Preparar os dados (100 classes, split treino/validação/teste)**
-
-```bash
-python src/prepare_data.py --src data/raw --dst data/processed --n_classes 100
-```
-
-**4. Treinar**
-
-```bash
-python src/train.py --data data/processed --epochs 20 --batch_size 128
-```
-
-**5. Avaliar**
-
-```bash
-python src/evaluate.py --data data/processed --weights models/best_model.pt
-```
-
-**6. Prever a classe de uma imagem**
-
-```bash
-python src/predict.py --image samples/exemplo.png --weights models/best_model.pt
-```
+O arquivo `best_model.pth` guarda apenas os pesos (`state_dict`); para usá-lo, é preciso criar `ChineseCharacterCNN` e carregar os pesos. Rodar o treino novamente sobrescreve o arquivo.
 
 ## Resultados
 
@@ -168,23 +95,72 @@ Modelo final: CNN treinada por 20 épocas. As métricas de treino/validação re
 - Pares de caracteres mais confundidos: `results/confused_pairs.csv`
 - Previsões por amostra: `results/predictions.csv`
 
+**Sem overfitting:** treino e validação terminaram com acurácias praticamente iguais. A acurácia de teste é um pouco menor que a de validação, o que é esperado, porque a validação foi usada para escolher a melhor época.
+
+**Classes mais difíceis:** quase todas as classes ficam entre 0,94 e 1,00 de F1. As mais baixas são 列 (precisão 0,76, F1 0,86), 刘 (recall 0,83, F1 0,90) e 咒 (precisão 0,86, F1 0,92). Uma hipótese é que 刘 seja confundido com 列, por compartilharem o mesmo componente; isso deve ser confirmado em `results/confused_pairs.csv`.
+
+### A primeira tentativa de treinamento falhou
+
+A primeira versão (3 blocos convolucionais sem BatchNorm, uma única camada linear, 10 épocas, taxa de aprendizado 1e-3) manteve a acurácia de validação em exatamente **1,00%** e a loss em **4,6052**, que é ln(100), o valor de um modelo que dá a mesma resposta para qualquer imagem.
+
+Um teste em que a rede memorizou um lote de 32 imagens (a loss foi a zero em cerca de 40 passos, em CPU e na GPU) mostrou que o código, a loss e o otimizador estavam corretos. A hipótese mais provável é que a predominância de fundo branco nas imagens, combinada com a ausência de normalização entre as camadas, deixou muitos filtros com saída negativa sobre o fundo; a ReLU zerava esses valores, o gradiente se anulava e os neurônios deixavam de ser atualizados ("neurônios mortos"). Essa explicação é coerente com os sintomas, mas não foi testada diretamente.
+
+A correção combinou várias mudanças: **BatchNorm após cada convolução**, quarto bloco convolucional, camada oculta de 512 neurônios, Dropout e taxa de aprendizado menor. Com elas, a acurácia de validação chegou a 91,49% já na primeira época. Como as mudanças foram feitas juntas, o efeito de cada uma isoladamente não foi medido; o BatchNorm é a explicação mais plausível para a recuperação.
+
+## Como executar
+
+Os scripts devem ser executados de dentro da pasta `src/`.
+
+**1. Instalar dependências**
+
+```bash
+pip install -r requirements.txt
+```
+
+Dependências principais: `torch`, `torchvision`, `numpy`, `matplotlib`, `scikit-learn`, `seaborn`, `tqdm` e `pillow`.
+
+**2. Colocar os dados**
+
+Coloque os arquivos `.npy` e o `classes.json` em `chinese-character-dataset/`, na raiz do repositório (veja [Dataset e pré-processamento](#dataset-e-pré-processamento)). Eles são gerados pelo notebook de preparação a partir do dataset do Kaggle, ou podem ser obtidos com o grupo.
+
+**3. Treinar**
+
+```bash
+cd src
+python train.py
+```
+
+Gera `src/best_model.pth`.
+
+**4. Avaliar no conjunto de teste**
+
+```bash
+python evaluate.py
+```
+
+Salva métricas, relatório por classe, matrizes de confusão, previsões e pares confundidos em `results/`.
+
+**5. Gerar as curvas de treino**
+
+```bash
+python plot_history.py
+```
+
+Lê `results/history.csv` (colunas `epoch,train_loss,train_acc,val_loss,val_acc`) e salva os gráficos em `results/`.
+
+**6. Prever a classe de uma imagem**
+
+```bash
+python hand_draw_notebook.py
+```
+
 ## Limitações
 
 - O dataset é dividido por amostras e não por escritor, então o mesmo escritor pode aparecer em treino e teste, o que pode tornar a acurácia ligeiramente otimista.
-- O modelo cobre apenas **100 classes** entre milhares de caracteres existentes.
+- O modelo cobre apenas **100 classes** entre milhares de caracteres existentes, e sempre responde com uma delas, mesmo para caracteres desconhecidos.
+- As probabilidades exibidas na demonstração não são medidas confiáveis de certeza: o treino com entropia cruzada tende a deixar o modelo superconfiante.
+- A arquitetura e os hiperparâmetros (número de blocos e filtros, Dropout, taxa de aprendizado) seguem práticas comuns e **não foram otimizados nem comparados com alternativas**.
+- As mudanças que resolveram a falha inicial foram aplicadas juntas, sem experimento de ablação.
+- A semente aleatória não é fixada: execuções repetidas dão resultados ligeiramente diferentes, e o resultado reportado vem de uma única execução.
 - A CNN é propositalmente simplificada, dado o prazo do projeto.
-- O grupo não possui conhecimento de língua chinesa; a seleção de classes e a análise de erros foram feitas por critérios objetivos (frequência dos caracteres e comparação visual).
-
-## Fluxo de trabalho com Git
-
-- Um *branch* por pessoa ou tarefa (`feat/dados`, `feat/modelo`, etc.), com Pull Request para a `main`.
-- Commits pequenos e frequentes, com mensagens claras.
-- Lógica reutilizável em `src/`; notebooks apenas chamam as funções, e dois integrantes não editam o mesmo notebook ao mesmo tempo.
-- Seed fixa (`torch.manual_seed(42)`) para reprodutibilidade.
-- Nunca versionar o dataset nem o arquivo `kaggle.json`.
-
-## Referências
-
-- C.-L. Liu, F. Yin, D.-H. Wang, Q.-F. Wang. *CASIA Online and Offline Chinese Handwriting Databases*. Proc. 11th International Conference on Document Analysis and Recognition (ICDAR), Beijing, 2011, pp. 37-41.
-- Dataset no Kaggle: https://www.kaggle.com/datasets/pascalbliem/handwritten-chinese-character-hanzi-datasets
-- Base original (CASIA): http://www.nlpr.ia.ac.cn/databases/handwriting/Home.html
+- O grupo não possui conhecimento de língua chinesa; a seleção de classes e a análise de erros foram feitas por critérios objetivos (número de imagens e comparação visual).
