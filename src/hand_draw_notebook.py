@@ -18,7 +18,6 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from model import ChineseCharacterCNN
-from preprocessing import prep_img
 
 WEIGHTS_PATH = SRC_DIR / "best_model.pth"
 CLASSES_PATH = ROOT_DIR / "classes.json"
@@ -136,13 +135,14 @@ def predict_canvas(img_array: np.ndarray, k: int = TOP_K) -> tuple[list[float], 
 
 
 def getter(widget=None):
-    # Redimensiona o canvas 560x560 para 128x128 antes do crop/centralização
-    # para preservar traços finos antes de encaixar na grade 64x64
-    raw_img = np.asarray(pil_img.resize((128, 128), Image.Resampling.BILINEAR))
+    resized = pil_img.resize((IMAGE_SIZE, IMAGE_SIZE))
+    array = np.asarray(resized, dtype=np.float32)
 
     global text_label, pred_text
-    if raw_img.max() != raw_img.min():
-        processed = prep_img(raw_img, target_size=IMAGE_SIZE, box_size=48, center=False)
+    if array.max() != array.min():
+        processed = array / 255.0
+        processed = 1.0 - processed
+
         top_probs, top_idx = predict_canvas(processed, k=TOP_K)
 
         best_char = classes[top_idx[0]]
@@ -197,6 +197,13 @@ def load_icon(filename: str) -> tk.PhotoImage | None:
         if icon_path.exists():
             return tk.PhotoImage(file=str(icon_path))
     return None
+
+def save_canvas_image(_=None):
+    samples_dir = ROOT_DIR / "samples"
+    samples_dir.mkdir(parents=True, exist_ok=True)
+    out_path = samples_dir / "canvas_out.png"
+    pil_img.save(out_path)
+    print(f"Imagem salva em: {out_path}")
 
 
 BG_COLOR = "#111422"
@@ -262,7 +269,7 @@ canvas.grid(row=0, column=1, rowspan=3, padx=(20, 0))
 
 inst = ttk.Label(
     wrapper,
-    text="Desenhar: Botão Esquerdo   |   Apagar: Botão Direito   |   Limpar: Botão do Meio / R   |   Sair: Esc",
+    text="Desenhar: Botão Esquerdo   |   Apagar: Botão Direito   |   Limpar: Botão do Meio / R   |   Sair: Esc   | Salvar: S",
     font=(CJK_FONT, 14, "bold"),
     anchor="center",
 )
@@ -310,6 +317,7 @@ canvas.bind("<B3-Motion>", lambda e: draw_on_canvas(e, "black"))
 canvas.bind("<ButtonRelease-3>", lambda _: [reset_mouse_position(), getter(canvas)])
 
 window.bind("<Key-r>", clear_canvas)
+window.bind("<Key-s>", save_canvas_image)
 window.bind("<ButtonRelease-2>", clear_canvas)
 window.bind("<space>", lambda _: getter(canvas))
 window.bind("<Escape>", lambda _: window.destroy())
